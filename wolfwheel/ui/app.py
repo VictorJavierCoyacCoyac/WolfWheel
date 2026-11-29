@@ -1,7 +1,17 @@
 """Aplicación GTK4 / libadwaita."""
 from __future__ import annotations
 
+import os
 import sys
+
+# WOLFWHEEL dibuja su propio tema (ver style.css) y ya fuerza modo oscuro,
+# asi que no depende del tema GTK del sistema para su aspecto. Algunos temas
+# con nombre (p.ej. generados dinamicamente por herramientas de wallpaper)
+# pueden tener un gtk.css roto que cuelga gtk_settings_get_for_display() al
+# cargar la primera ventana. Fijamos un tema base conocido-bueno antes de
+# inicializar GTK; setdefault() respeta un GTK_THEME que la persona ya haya
+# puesto a mano.
+os.environ.setdefault("GTK_THEME", "Adwaita")
 
 import gi
 
