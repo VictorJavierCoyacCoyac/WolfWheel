@@ -1,0 +1,201 @@
+/* WOLFWHEEL · tema "glassmorphism-dark"
+ * Colores, radios y bordes tomados de la especificación del dashboard.
+ * El desenfoque de fondo (18 px) lo hace Hyprland con decoration:blur sobre
+ * ventanas translúcidas; GTK sólo pone la transparencia.
+ */
+@define-color ww_surface #111622;
+@define-color ww_panel rgba(22, 29, 43, 0.65);
+@define-color ww_accent #3b82f6;
+@define-color ww_text #f1f5f9;
+@define-color ww_text2 #94a3b8;
+@define-color ww_ok #22c55e;
+@define-color ww_warn #f59e0b;
+@define-color ww_info #38bdf8;
+@define-color ww_err #ef4444;
+@define-color ww_line rgba(148, 163, 184, 0.14);
+
+window.wolfwheel,
+window.wolfwheel.background {
+  background-color: transparent;
+  color: @ww_text;
+  font-family: Inter, "Noto Sans", sans-serif;
+}
+
+/* Marco con borde degradado (1.5 px, #00d2ff → #3a7bd5) */
+.ww-frame {
+  border-radius: 14px;
+  padding: 1.5px;
+  background-image: linear-gradient(135deg, #00d2ff, #3a7bd5);
+}
+.ww-surface {
+  border-radius: 12.5px;
+  background-color: alpha(@ww_surface, 0.78);
+}
+.ww-body { padding: 4px 20px 20px 20px; }
+
+/* Barra de título */
+.ww-header, .ww-header:backdrop {
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: @ww_text;
+  min-height: 46px;
+}
+.ww-title { font-weight: 600; font-size: 14px; letter-spacing: 0.3px; }
+.ww-title-icon { color: @ww_info; }
+.ww-header windowcontrols { margin: 0 4px; }
+.ww-header windowcontrols > button {
+  min-width: 14px; min-height: 14px; padding: 0; margin: 0 4px;
+  border-radius: 999px; box-shadow: none; border: none;
+}
+.ww-header windowcontrols > button > image {
+  background: none; color: transparent; padding: 0; margin: 0;
+  -gtk-icon-size: 8px;
+}
+.ww-header windowcontrols > button:hover > image { color: rgba(0, 0, 0, 0.55); }
+.ww-header windowcontrols > button.close { background-color: #ff5f57; }
+.ww-header windowcontrols > button.minimize { background-color: #febc2e; }
+.ww-header windowcontrols > button.maximize { background-color: #28c840; }
+.ww-header:backdrop windowcontrols > button { opacity: 0.55; }
+
+/* Paneles */
+.ww-panel {
+  background-color: @ww_panel;
+  border: 1px solid @ww_line;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.ww-panel-title {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.6px;
+  color: #dbe3ee;
+}
+.ww-dim { color: @ww_text2; }
+.ww-small { font-size: 12px; }
+.ww-ok { color: @ww_ok; }
+.ww-warn { color: @ww_warn; }
+.ww-info { color: @ww_info; }
+.ww-err { color: @ww_err; }
+
+/* Tarjeta del dispositivo */
+.ww-device-name { font-size: 21px; font-weight: 500; color: @ww_text; }
+.ww-device-line { font-size: 14px; color: #dbe3ee; }
+progressbar.ww-storage > trough { min-height: 8px; border-radius: 99px; background-color: rgba(148, 163, 184, 0.18); }
+progressbar.ww-storage > trough > progress { min-height: 8px; border-radius: 99px; background-color: @ww_accent; }
+progressbar.ww-storage.ww-full > trough > progress { background-color: @ww_warn; }
+
+/* Botones */
+button.ww-primary {
+  background-color: @ww_accent;
+  background-image: linear-gradient(180deg, alpha(white, 0.10), alpha(white, 0));
+  color: white; font-weight: 600; letter-spacing: 0.6px;
+  border-radius: 8px; min-height: 34px; padding: 0 18px;
+  box-shadow: 0 4px 16px alpha(@ww_accent, 0.35);
+}
+button.ww-primary:hover { background-color: shade(@ww_accent, 1.1); }
+button.ww-primary:active { background-color: shade(@ww_accent, 0.9); }
+button.ww-primary.ww-cancel { background-color: #b45309; box-shadow: none; }
+button.ww-primary:disabled { background-color: alpha(@ww_accent, 0.35); color: alpha(white, 0.6); box-shadow: none; }
+
+button.ww-tool {
+  background-color: rgba(30, 41, 59, 0.75);
+  border: 1px solid @ww_line;
+  border-radius: 8px; padding: 4px 14px; min-height: 30px;
+  color: @ww_text; font-weight: 600; font-size: 13px; letter-spacing: 0.4px;
+}
+button.ww-tool:hover { background-color: rgba(51, 65, 85, 0.85); }
+button.ww-flat { background: none; border: none; box-shadow: none; color: @ww_text2; min-height: 24px; min-width: 24px; padding: 2px; }
+button.ww-flat:hover { color: @ww_text; background-color: alpha(white, 0.06); }
+
+/* Cola */
+.ww-queue { background: none; }
+.ww-queue > row { padding: 0; border-radius: 6px; }
+.ww-queue > row:hover { background-color: alpha(white, 0.04); }
+.ww-qrow { padding: 6px 4px; border-bottom: 1px solid @ww_line; }
+.ww-qname { font-size: 14px; color: @ww_text; }
+.ww-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
+  padding: 1px 6px; border-radius: 5px;
+  background-color: rgba(56, 189, 248, 0.14); color: @ww_info;
+}
+.ww-badge.ww-badge-conv { background-color: rgba(245, 158, 11, 0.15); color: @ww_warn; }
+progressbar.ww-mini > trough { min-height: 4px; min-width: 46px; border-radius: 99px; background-color: rgba(148, 163, 184, 0.22); }
+progressbar.ww-mini > trough > progress { min-height: 4px; border-radius: 99px; background-color: @ww_warn; }
+progressbar.ww-mini.converting > trough > progress,
+progressbar.ww-mini.copying > trough > progress { background-color: @ww_accent; }
+progressbar.ww-mini.done > trough > progress { background-color: @ww_ok; }
+progressbar.ww-mini.error > trough > progress { background-color: @ww_err; }
+image.ww-state.ready { color: @ww_warn; }
+image.ww-state.converting, image.ww-state.copying { color: @ww_info; }
+image.ww-state.done { color: @ww_ok; }
+image.ww-state.error { color: @ww_err; }
+image.ww-state.cancelled { color: @ww_text2; }
+@keyframes ww-spin { to { -gtk-icon-transform: rotate(1turn); } }
+image.ww-state.converting, image.ww-state.copying { animation: ww-spin 1.4s linear infinite; }
+.ww-placeholder { color: @ww_text2; font-size: 13px; }
+
+/* Biblioteca */
+.ww-sidebar { background: none; }
+.ww-sidebar > row { border-radius: 7px; padding: 6px 8px; margin: 1px 0; color: @ww_text; }
+.ww-sidebar > row:hover { background-color: alpha(white, 0.05); }
+.ww-sidebar > row:selected { background-color: rgba(59, 130, 246, 0.22); }
+.ww-sidebar > row.ww-child { padding: 3px 8px 3px 30px; font-size: 13px; color: #cbd5e1; }
+.ww-sidebar .ww-folder { color: #60a5fa; }
+.ww-sidebar .ww-count { color: @ww_text2; font-size: 11px; }
+
+columnview.ww-table, columnview.ww-table > listview {
+  background: none; color: @ww_text; font-size: 13.5px;
+}
+columnview.ww-table > header > button {
+  background: none; border: none; box-shadow: none;
+  color: #dbe3ee; font-weight: 600; font-size: 13px;
+  padding: 4px 8px; border-bottom: 1px solid @ww_line;
+}
+columnview.ww-table > listview > row { padding: 0; border-radius: 0; }
+columnview.ww-table > listview > row:nth-child(even) { background-color: alpha(white, 0.02); }
+columnview.ww-table > listview > row:hover { background-color: alpha(white, 0.05); }
+columnview.ww-table > listview > row:selected { background-color: rgba(59, 130, 246, 0.28); }
+columnview.ww-table > listview > row > cell { padding: 3px 8px; }
+.ww-status-synced { color: @ww_ok; }
+.ww-status-pending, .ww-status-changed { color: @ww_warn; }
+.ww-status-none, .ww-status-skipped { color: @ww_text2; }
+.ww-status-ipod { color: @ww_info; }
+
+checkbutton.ww-check > check {
+  min-width: 15px; min-height: 15px; border-radius: 4px;
+  background-color: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.45);
+}
+checkbutton.ww-check > check:checked { background-color: @ww_accent; border-color: @ww_accent; color: white; }
+
+entry.ww-search, .ww-search {
+  background-color: rgba(15, 23, 42, 0.55); border: 1px solid @ww_line;
+  border-radius: 7px; min-height: 28px; color: @ww_text;
+}
+
+/* Registro */
+.ww-console, .ww-console > text {
+  background-color: rgba(8, 12, 20, 0.55);
+  color: #cbd5e1;
+  font-family: "JetBrains Mono", monospace; font-size: 12.5px;
+}
+.ww-console-frame {
+  border: 1px solid @ww_line; border-radius: 8px;
+  background-color: rgba(8, 12, 20, 0.55);
+}
+
+scrollbar slider { background-color: rgba(148, 163, 184, 0.35); }
+paned > separator { background-color: @ww_line; min-width: 1px; }
+
+/* Diálogos */
+.ww-dialog { background-color: #151b29; }
+
+/* Colores de libadwaita ≤ 1.5 (nombres clásicos) */
+@define-color accent_bg_color #3b82f6;
+@define-color accent_color #60a5fa;
+@define-color window_bg_color #111622;
+@define-color view_bg_color #111622;
+@define-color dialog_bg_color #131a28;
+@define-color popover_bg_color #182032;
+@define-color card_bg_color rgba(30, 41, 59, 0.85);
+@define-color headerbar_bg_color #131a28;
+
+.ww-placeholder.ww-ok { color: @ww_ok; }

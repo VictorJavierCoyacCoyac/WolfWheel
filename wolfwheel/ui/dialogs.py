@@ -1,0 +1,264 @@
+"""Ventanas de Configuración, Formatos y Gestión de listas."""
+from __future__ import annotations
+
+import os
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+
+from .. import convert  # noqa: E402
+from ..config import BACKUP_DIR  # noqa: E402
+
+
+def _new_dialog(parent, title):
+    if hasattr(Adw, "PreferencesDialog"):
+        dlg = Adw.PreferencesDialog(title=title)
+        dlg.present_to = lambda: dlg.present(parent)
+    else:  # libadwaita < 1.5
+        dlg = Adw.PreferencesWindow(title=title, transient_for=parent, modal=True)
+        dlg.present_to = dlg.present
+    dlg.add_css_class("ww-dialog")
+    return dlg
+
+
+def _switch(group, settings, attr, title, subtitle, on_change=None):
+    row = Adw.SwitchRow(title=title, subtitle=subtitle, active=getattr(settings, attr))
+
+    def changed(r, _p):
+        setattr(settings, attr, r.get_active())
+        settings.save()
+        if on_change:
+            on_change()
+    row.connect("notify::active", changed)
+    group.add(row)
+    return row
+
+
+# ---------------------------------------------------------------------------
+def settings_dialog(win):
+    """Carpetas de música y opciones de sincronización."""
+    st = win.settings
+    dlg = _new_dialog(win, "Configuración")
+    page = Adw.PreferencesPage(title="General", icon_name="emblem-system-symbolic")
+    dlg.add(page)
+
+    g = Adw.PreferencesGroup(title="Carpetas de música",
+                             description="WOLFWHEEL lee la música de estas carpetas.")
+    add = Gtk.Button(valign=Gtk.Align.CENTER, css_classes=["flat"])
+    add.set_child(Adw.ButtonContent(icon_name="folder-new-symbolic", label="Añadir"))
+    g.set_header_suffix(add)
+    page.add(g)
+    rows = []
+
+    def refresh():
+        for r in rows:
+            g.remove(r)
+        rows.clear()
+        if not st.folders:
+            r = Adw.ActionRow(title="Aún no hay carpetas", subtitle="Pulsa «Añadir»")
+            g.add(r)
+            rows.append(r)
+        for f in st.folders:
+            r = Adw.ActionRow(title=GLib.markup_escape_text(os.path.basename(f) or f),
+                              subtitle=GLib.markup_escape_text(f))
+            r.add_prefix(Gtk.Image(icon_name="folder-music-symbolic"))
+            b = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
+                           css_classes=["flat"], tooltip_text="Quitar carpeta")
+            b.connect("clicked", lambda _b, path=f: remove(path))
+            r.add_suffix(b)
+            g.add(r)
+            rows.append(r)
+
+    def remove(path):
+        st.folders = [x for x in st.folders if x != path]
+        st.save()
+        refresh()
+        win.rescan_library()
+
+    def pick(*_):
+        fd = Gtk.FileDialog(title="Elige carpetas con música", modal=True)
+        for cand in ("~/Música", "~/Music"):
+            p = os.path.expanduser(cand)
+            if os.path.isdir(p):
+                fd.set_initial_folder(Gio.File.new_for_path(p))
+                break
+
+        def done(d, res):
+            try:
+                files = d.select_multiple_folders_finish(res)
+            except GLib.Error:
+                return
+            changed = False
+            for i in range(files.get_n_items()):
+                p = files.get_item(i).get_path()
+                if p and p not in st.folders:
+                    st.folders.append(p)
+                    changed = True
+            if changed:
+                st.save()
+                refresh()
+                win.rescan_library()
+        fd.select_multiple_folders(win, None, done)
+
+    add.connect("clicked", pick)
+    refresh()
+
+    g2 = Adw.PreferencesGroup(title="Sincronización")
+    _switch(g2, st, "artwork", "Copiar portadas", "Usa la portada de la canción o cover.jpg")
+    _switch(g2, st, "remove_missing", "Quitar del iPod lo que borré de mis carpetas",
+            "Sólo afecta a canciones que copió WOLFWHEEL", win.refresh_queue)
+    page.add(g2)
+
+    g_auto = Adw.PreferencesGroup(
+        title="Al conectar el iPod",
+        description="Un vigilante muy ligero queda en segundo plano (servicio de usuario de "
+                    "systemd, sin permisos de administrador).")
+    modes = [("off", "No hacer nada"), ("notify", "Avisar con una notificación"),
+             ("open", "Abrir WOLFWHEEL")]
+    auto = Adw.ComboRow(title="Qué hacer", model=Gtk.StringList.new([m[1] for m in modes]))
+    ids = [m[0] for m in modes]
+    auto.set_selected(ids.index(st.on_connect) if st.on_connect in ids else 0)
+    subtitles = {"off": "Tendrás que abrir WOLFWHEEL tú", "notify":
+                 "Aparece un aviso con el botón «Abrir WOLFWHEEL»",
+                 "open": "La ventana se abre sola y monta el iPod"}
+    auto.set_subtitle(subtitles[ids[auto.get_selected()]])
+
+    def on_auto(*_):
+        from .. import watch
+        mode = ids[auto.get_selected()]
+        auto.set_subtitle(subtitles[mode])
+        if mode == st.on_connect:
+            return
+        st.on_connect = mode
+        st.save()
+        ok, msg = watch.set_enabled(mode != "off")
+        win.log.add("OK" if ok else "E", f"Al conectar el iPod: {modes[auto.get_selected()][1]}. {msg}")
+    auto.connect("notify::selected", on_auto)
+    g_auto.add(auto)
+    page.add(g_auto)
+
+    g3 = Adw.PreferencesGroup(title="Seguridad")
+    r = Adw.ActionRow(title="Respaldos de la base del iPod",
+                      subtitle=GLib.markup_escape_text(str(BACKUP_DIR)), activatable=True)
+    r.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
+    r.connect("activated", lambda *_: win.open_folder(str(BACKUP_DIR)))
+    g3.add(r)
+    r2 = Adw.ActionRow(title="Elegir a mano dónde está montado el iPod",
+                       subtitle="Por si no se detecta solo", activatable=True)
+    r2.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+    r2.connect("activated", lambda *_: win.choose_manual_mount())
+    g3.add(r2)
+    page.add(g3)
+    dlg.present_to()
+
+
+# ---------------------------------------------------------------------------
+def formats_dialog(win):
+    """Reglas de transcodificación."""
+    st = win.settings
+    dlg = _new_dialog(win, "Formatos")
+    page = Adw.PreferencesPage(title="Formatos", icon_name="audio-x-generic-symbolic")
+    dlg.add(page)
+
+    g = Adw.PreferencesGroup(
+        title="Conversión",
+        description="Lo que el iPod no reproduce (FLAC, OGG, Opus, WMA, APE, audio de más de "
+                    "48 kHz o 24 bits) se convierte antes de copiarlo.")
+    ids = [p.id for p in convert.PROFILES]
+    combo = Adw.ComboRow(title="Convertir a",
+                         model=Gtk.StringList.new([p.label for p in convert.PROFILES]))
+    combo.set_selected(ids.index(st.profile) if st.profile in ids else 0)
+
+    def on_sel(*_):
+        p = convert.PROFILES[combo.get_selected()]
+        combo.set_subtitle(p.description)
+        st.profile = p.id
+        st.save()
+        win.refresh_queue()
+    combo.connect("notify::selected", on_sel)
+    on_sel()
+    g.add(combo)
+    _switch(g, st, "compress_lossless", "Comprimir también ALAC y WAV",
+            "Ahorra espacio a cambio de perder la calidad sin pérdida", win.refresh_queue)
+    page.add(g)
+
+    g2 = Adw.PreferencesGroup(title="Reglas")
+    rules = [
+        ("MP3, AAC (.m4a)", "Se copian tal cual", "emblem-ok-symbolic"),
+        ("Apple Lossless, WAV, AIFF (16 bits, ≤ 48 kHz)", "Se copian tal cual", "emblem-ok-symbolic"),
+        ("FLAC, APE, WavPack", "Se convierten al formato elegido (ALAC si eliges sin pérdida)",
+         "emblem-synchronizing-symbolic"),
+        ("OGG, Opus, WMA", "Se convierten a AAC (no tiene sentido pasarlos a sin pérdida)",
+         "emblem-synchronizing-symbolic"),
+        ("Audio de 24 bits o más de 48 kHz", "Se baja a 16 bits / 44,1 kHz, lo máximo del iPod",
+         "emblem-synchronizing-symbolic"),
+    ]
+    for title, sub, icon in rules:
+        r = Adw.ActionRow(title=GLib.markup_escape_text(title), subtitle=sub)
+        r.add_prefix(Gtk.Image(icon_name=icon))
+        g2.add(r)
+    page.add(g2)
+    if not convert.ffmpeg_available():
+        g3 = Adw.PreferencesGroup()
+        g3.add(Adw.ActionRow(title="Falta ffmpeg",
+                             subtitle="Instálalo con: sudo pacman -S ffmpeg"))
+        page.add(g3)
+    dlg.present_to()
+
+
+# ---------------------------------------------------------------------------
+def playlists_dialog(win):
+    """Opciones de listas y listas que hay en el iPod."""
+    st = win.settings
+    dlg = _new_dialog(win, "Gestión de listas")
+    page = Adw.PreferencesPage(title="Listas", icon_name="view-list-symbolic")
+    dlg.add(page)
+
+    g = Adw.PreferencesGroup(title="Crear listas al sincronizar")
+    _switch(g, st, "playlist_per_folder", "Una lista por cada carpeta de música",
+            "Si eliges varias carpetas en Configuración, cada una será una lista")
+    _switch(g, st, "import_m3u", "Copiar listas .m3u / .m3u8",
+            "Las listas que tengas guardadas dentro de tus carpetas")
+    page.add(g)
+
+    g2 = Adw.PreferencesGroup(title="Listas en el iPod")
+    page.add(g2)
+    rows = []
+
+    def refresh():
+        for r in rows:
+            g2.remove(r)
+        rows.clear()
+        if not win.session:
+            r = Adw.ActionRow(title="Conecta el iPod para ver sus listas")
+            g2.add(r)
+            rows.append(r)
+            return
+        for pl in win.session.db.playlists():
+            if pl.is_master:
+                continue
+            r = Adw.ActionRow(title=GLib.markup_escape_text(pl.name or "(sin nombre)"),
+                              subtitle=f"{len(pl)} canciones" + (" · especial" if pl.is_special else ""))
+            r.add_prefix(Gtk.Image(icon_name="view-list-symbolic"))
+            if not pl.is_special:
+                b = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
+                               css_classes=["flat"], tooltip_text="Borrar lista (no borra canciones)")
+                b.connect("clicked", lambda _b, p=pl: delete(p))
+                r.add_suffix(b)
+            g2.add(r)
+            rows.append(r)
+
+    def delete(pl):
+        name = pl.name
+        try:
+            win.session.delete_playlist(pl)
+            win.log.add("OK", f"Lista «{name}» borrada del iPod")
+        except Exception as e:  # noqa: BLE001
+            win.log.add("E", f"No se pudo borrar la lista: {e}")
+        refresh()
+
+    refresh()
+    dlg.present_to()

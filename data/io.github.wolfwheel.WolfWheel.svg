@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00d2ff"/><stop offset="1" stop-color="#3a7bd5"/>
+    </linearGradient>
+    <linearGradient id="d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <!-- cabeza -->
+  <polygon points="7,4 22,20 32,16 42,20 57,4 55,30 47,44 32,60 17,44 9,30" fill="url(#g)"/>
+  <!-- facetas -->
+  <polygon points="22,20 32,16 32,34" fill="#ffffff" opacity="0.18"/>
+  <polygon points="42,20 32,16 32,34" fill="#000000" opacity="0.10"/>
+  <polygon points="9,30 17,44 24,36" fill="#000000" opacity="0.18"/>
+  <polygon points="55,30 47,44 40,36" fill="#000000" opacity="0.25"/>
+  <!-- orejas -->
+  <polygon points="11,10 20,21 13,25" fill="url(#d)"/>
+  <polygon points="53,10 44,21 51,25" fill="url(#d)"/>
+  <!-- ojos -->
+  <polygon points="18,30 28,33 21,36" fill="#0f172a"/>
+  <polygon points="46,30 36,33 43,36" fill="#0f172a"/>
+  <polygon points="20,31 25,33 22,34" fill="#e0f7ff"/>
+  <polygon points="44,31 39,33 42,34" fill="#e0f7ff"/>
+  <!-- hocico -->
+  <polygon points="26,44 32,41 38,44 32,60" fill="url(#d)" opacity="0.85"/>
+  <polygon points="29,45 32,43.5 35,45 32,48" fill="#0f172a"/>
+</svg>

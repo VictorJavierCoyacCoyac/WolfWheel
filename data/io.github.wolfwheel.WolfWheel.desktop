@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=WOLFWHEEL
+GenericName=Sincronizar iPod
+Comment=Sync Local Music to iPod 5G
+Exec=wolfwheel
+Icon=io.github.wolfwheel.WolfWheel
+Terminal=false
+Categories=AudioVideo;Audio;GTK;
+Keywords=iPod;música;music;sync;sincronizar;classic;
+StartupNotify=true
