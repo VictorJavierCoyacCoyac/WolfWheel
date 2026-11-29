@@ -20,7 +20,8 @@ from .widgets import (STATUS_TEXT, ActivityLog, IpodArt, LibRow, QueueItem,  # n
                       QueueRow)
 
 HERE = Path(__file__).resolve().parent
-CATEGORIES = (("artist", "Artistas"), ("album", "Álbumes"), ("genre", "Géneros"))
+CATEGORIES = (("artist", "Artistas"), ("album", "Álbumes"), ("genre", "Géneros"),
+             ("folder", "Carpetas"))
 
 
 def _label(text="", *classes, **kw):
@@ -32,11 +33,14 @@ def _label(text="", *classes, **kw):
 
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="WOLFWHEEL", default_width=1120,
-                         default_height=800)
-        self.set_size_request(940, 680)
+        super().__init__(application=app, title="WOLFWHEEL", default_width=960,
+                         default_height=680)
+        self.set_size_request(820, 600)
         self.add_css_class("wolfwheel")
-        Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+        style_mgr = Adw.StyleManager.get_default()
+        style_mgr.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
+        if hasattr(style_mgr, "set_accent_color") and hasattr(Adw, "AccentColor"):
+            style_mgr.set_accent_color(Adw.AccentColor.BLUE)
         prov = Gtk.CssProvider()
         prov.load_from_path(str(HERE / "style.css"))
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
@@ -75,7 +79,7 @@ class MainWindow(Adw.ApplicationWindow):
         frame.append(surface)
         surface.append(self._build_header())
 
-        grid = Gtk.Grid(row_spacing=16, column_spacing=16, column_homogeneous=True,
+        grid = Gtk.Grid(row_spacing=10, column_spacing=10, column_homogeneous=True,
                         css_classes=["ww-body"], vexpand=True)
         surface.append(grid)
         grid.attach(self._build_device(), 0, 0, 9, 1)
@@ -94,7 +98,7 @@ class MainWindow(Adw.ApplicationWindow):
     # Construcción
     # =====================================================================
     def _build_header(self):
-        hb = Adw.HeaderBar(css_classes=["ww-header"], decoration_layout="close,minimize,maximize:")
+        hb = Adw.HeaderBar(css_classes=["ww-header"], decoration_layout="")
         box = Gtk.Box(spacing=8)
         box.append(Gtk.Image(icon_name="multimedia-player-symbolic", css_classes=["ww-title-icon"]))
         self.title_label = _label("WOLFWHEEL - Sync Local Music to iPod 5G", "ww-title")
@@ -120,7 +124,7 @@ class MainWindow(Adw.ApplicationWindow):
         panel, head = self._panel("DISPOSITIVO CONECTADO")
         row = Gtk.Box(spacing=20, vexpand=True)
         panel.append(row)
-        self.art = IpodArt(108, 156)
+        self.art = IpodArt(84, 120)
         row.append(self.art)
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True,
                        valign=Gtk.Align.CENTER)
@@ -147,7 +151,11 @@ class MainWindow(Adw.ApplicationWindow):
         self.btn_eject = Gtk.Button(css_classes=["ww-tool"], tooltip_text="Expulsar con seguridad")
         self.btn_eject.set_child(Adw.ButtonContent(icon_name="media-eject-symbolic", label="Expulsar"))
         self.btn_eject.connect("clicked", lambda *_: self.eject())
-        for b in (self.btn_prepare, self.btn_find, self.btn_eject):
+        self.btn_wipe = Gtk.Button(css_classes=["ww-tool"], visible=False,
+                                   tooltip_text="Borra TODAS las canciones del iPod")
+        self.btn_wipe.set_child(Adw.ButtonContent(icon_name="user-trash-symbolic", label="Vaciar iPod"))
+        self.btn_wipe.connect("clicked", lambda *_: self.confirm_wipe())
+        for b in (self.btn_prepare, self.btn_find, self.btn_eject, self.btn_wipe):
             acts.append(b)
         info.append(acts)
         return panel
@@ -174,7 +182,8 @@ class MainWindow(Adw.ApplicationWindow):
         panel.append(self.q_stack)
         self.q_summary = _label("", "ww-dim", "ww-small", ellipsize=Pango.EllipsizeMode.END)
         panel.append(self.q_summary)
-        self.sync_btn = Gtk.Button(label="INICIAR SINCRONIZACIÓN", css_classes=["ww-primary"])
+        self.sync_btn = Gtk.Button(label="INICIAR SINCRONIZACIÓN",
+                                   css_classes=["ww-primary", "suggested-action"])
         self.sync_btn.connect("clicked", lambda *_: self.on_sync_clicked())
         panel.append(self.sync_btn)
         return panel
@@ -397,6 +406,9 @@ class MainWindow(Adw.ApplicationWindow):
                 return False
             if self.filter_kind == "genre" and s.genre != self.filter_value:
                 return False
+            if self.filter_kind == "folder" and os.path.relpath(
+                    os.path.dirname(s.path), s.folder_root) != self.filter_value:
+                return False
         q = self.search.get_text().strip().lower()
         return not q or all(w in item.search for w in q.split())
 
@@ -513,7 +525,9 @@ class MainWindow(Adw.ApplicationWindow):
                               f"→ se convertirán a {prof.label}")
         groups = {"artist": Counter(s.albumartist or s.artist for s in songs),
                   "album": Counter(s.album for s in songs),
-                  "genre": Counter(s.genre for s in songs if s.genre)}
+                  "genre": Counter(s.genre for s in songs if s.genre),
+                  "folder": Counter(os.path.relpath(os.path.dirname(s.path), s.folder_root)
+                                    for s in songs)}
         self._build_sidebar(groups)
         self.lib_sub.set_label(f"· {len(songs)} canciones")
         self._apply_statuses()
@@ -753,6 +767,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.dev_msg.set_label("")
         self.dev_batt.set_visible(False)
         self.btn_eject.set_visible(False)
+        self.btn_wipe.set_visible(False)
         self.btn_prepare.set_visible(False)
         self.btn_find.set_visible(True)
         self.title_label.set_label("WOLFWHEEL - Sync Local Music to iPod 5G")
@@ -792,6 +807,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.dev_msg.add_css_class("ww-warn")
         self.btn_prepare.set_visible(not ok)
         self.btn_eject.set_visible(True)
+        self.btn_wipe.set_visible(True)
         self.btn_find.set_visible(False)
         short = "Classic" if info["family"].startswith("classic") else "5G"
         self.title_label.set_label(f"WOLFWHEEL - Sync Local Music to iPod {short}")
@@ -915,9 +931,13 @@ class MainWindow(Adw.ApplicationWindow):
         self.sync_btn.set_sensitive(True)
         if on:
             self.sync_btn.add_css_class("ww-cancel")
+            self.sync_btn.remove_css_class("suggested-action")
+            self.sync_btn.add_css_class("destructive-action")
             self.sync_btn.set_label("CANCELAR SINCRONIZACIÓN")
         else:
             self.sync_btn.remove_css_class("ww-cancel")
+            self.sync_btn.remove_css_class("destructive-action")
+            self.sync_btn.add_css_class("suggested-action")
             self.sync_btn.set_label("INICIAR SINCRONIZACIÓN")
 
     def _on_progress(self, phase, frac, text):
@@ -994,6 +1014,45 @@ class MainWindow(Adw.ApplicationWindow):
                      "Se borran del iPod. Los archivos de tu laptop no se tocan.",
                      (("cancel", "Cancelar", None),
                       ("del", "Quitar", Adw.ResponseAppearance.DESTRUCTIVE)), on_response=resp)
+
+    def confirm_wipe(self):
+        if not self.session or self.busy:
+            return
+
+        def resp(r):
+            if r != "wipe":
+                return
+            s = self.session
+            self.btn_wipe.set_sensitive(False)
+            self.log.add("W", "Vaciando el iPod…")
+
+            def work():
+                try:
+                    s.delete_all_tracks()
+                    GLib.idle_add(self._after_wipe, None)
+                except Exception as e:  # noqa: BLE001
+                    GLib.idle_add(self._after_wipe, str(e))
+            threading.Thread(target=work, daemon=True).start()
+        self._dialog("¿Vaciar completamente el iPod?",
+                     "Se borran TODAS las canciones del dispositivo. Los archivos de tu laptop "
+                     "no se tocan. Esto no se puede deshacer.",
+                     (("cancel", "Cancelar", None),
+                      ("wipe", "Vaciar iPod", Adw.ResponseAppearance.DESTRUCTIVE)), on_response=resp)
+
+    def _after_wipe(self, err):
+        self.btn_wipe.set_sensitive(True)
+        if err:
+            self.log.add("E", f"No se pudo vaciar el iPod: {err}")
+            self._alert("No se pudo vaciar el iPod", err)
+        else:
+            self.log.add("OK", "El iPod se vació por completo.")
+            self.toast("El iPod se vació por completo")
+        if self.mode == "ipod":
+            self._fill_ipod_rows()
+        self._refresh_device()
+        self._apply_statuses()
+        self.refresh_queue()
+        return False
 
     # =====================================================================
     # Utilidades

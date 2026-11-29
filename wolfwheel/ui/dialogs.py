@@ -47,7 +47,7 @@ def settings_dialog(win):
 
     g = Adw.PreferencesGroup(title="Carpetas de música",
                              description="WOLFWHEEL lee la música de estas carpetas.")
-    add = Gtk.Button(valign=Gtk.Align.CENTER, css_classes=["flat"])
+    add = Gtk.Button(valign=Gtk.Align.CENTER, css_classes=["ww-flat"])
     add.set_child(Adw.ButtonContent(icon_name="folder-new-symbolic", label="Añadir"))
     g.set_header_suffix(add)
     page.add(g)
@@ -66,7 +66,7 @@ def settings_dialog(win):
                               subtitle=GLib.markup_escape_text(f))
             r.add_prefix(Gtk.Image(icon_name="folder-music-symbolic"))
             b = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
-                           css_classes=["flat"], tooltip_text="Quitar carpeta")
+                           css_classes=["ww-flat"], tooltip_text="Quitar carpeta")
             b.connect("clicked", lambda _b, path=f: remove(path))
             r.add_suffix(b)
             g.add(r)
@@ -245,7 +245,7 @@ def playlists_dialog(win):
             r.add_prefix(Gtk.Image(icon_name="view-list-symbolic"))
             if not pl.is_special:
                 b = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
-                               css_classes=["flat"], tooltip_text="Borrar lista (no borra canciones)")
+                               css_classes=["ww-flat"], tooltip_text="Borrar lista (no borra canciones)")
                 b.connect("clicked", lambda _b, p=pl: delete(p))
                 r.add_suffix(b)
             g2.add(r)

@@ -31,7 +31,7 @@ window.wolfwheel.background {
   border-radius: 12.5px;
   background-color: alpha(@ww_surface, 0.78);
 }
-.ww-body { padding: 4px 20px 20px 20px; }
+.ww-body { padding: 4px 14px 14px 14px; }
 
 /* Barra de título */
 .ww-header, .ww-header:backdrop {
@@ -39,34 +39,20 @@ window.wolfwheel.background {
   box-shadow: none;
   border: none;
   color: @ww_text;
-  min-height: 46px;
+  min-height: 40px;
 }
-.ww-title { font-weight: 600; font-size: 14px; letter-spacing: 0.3px; }
+.ww-title { font-weight: 600; font-size: 13px; letter-spacing: 0.3px; }
 .ww-title-icon { color: @ww_info; }
-.ww-header windowcontrols { margin: 0 4px; }
-.ww-header windowcontrols > button {
-  min-width: 14px; min-height: 14px; padding: 0; margin: 0 4px;
-  border-radius: 999px; box-shadow: none; border: none;
-}
-.ww-header windowcontrols > button > image {
-  background: none; color: transparent; padding: 0; margin: 0;
-  -gtk-icon-size: 8px;
-}
-.ww-header windowcontrols > button:hover > image { color: rgba(0, 0, 0, 0.55); }
-.ww-header windowcontrols > button.close { background-color: #ff5f57; }
-.ww-header windowcontrols > button.minimize { background-color: #febc2e; }
-.ww-header windowcontrols > button.maximize { background-color: #28c840; }
-.ww-header:backdrop windowcontrols > button { opacity: 0.55; }
 
 /* Paneles */
 .ww-panel {
   background-color: @ww_panel;
   border: 1px solid @ww_line;
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 9px 12px;
 }
 .ww-panel-title {
-  font-size: 13px; font-weight: 600; letter-spacing: 0.6px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.6px;
   color: #dbe3ee;
 }
 .ww-dim { color: @ww_text2; }
@@ -77,18 +63,21 @@ window.wolfwheel.background {
 .ww-err { color: @ww_err; }
 
 /* Tarjeta del dispositivo */
-.ww-device-name { font-size: 21px; font-weight: 500; color: @ww_text; }
+.ww-device-name { font-size: 17px; font-weight: 500; color: @ww_text; }
 .ww-device-line { font-size: 14px; color: #dbe3ee; }
 progressbar.ww-storage > trough { min-height: 8px; border-radius: 99px; background-color: rgba(148, 163, 184, 0.18); }
 progressbar.ww-storage > trough > progress { min-height: 8px; border-radius: 99px; background-color: @ww_accent; }
 progressbar.ww-storage.ww-full > trough > progress { background-color: @ww_warn; }
 
 /* Botones */
+button.ww-primary, button.ww-primary * {
+  color: white;
+}
 button.ww-primary {
   background-color: @ww_accent;
   background-image: linear-gradient(180deg, alpha(white, 0.10), alpha(white, 0));
-  color: white; font-weight: 600; letter-spacing: 0.6px;
-  border-radius: 8px; min-height: 34px; padding: 0 18px;
+  font-weight: 600; letter-spacing: 0.6px;
+  border-radius: 8px; min-height: 30px; padding: 0 16px;
   box-shadow: 0 4px 16px alpha(@ww_accent, 0.35);
 }
 button.ww-primary:hover { background-color: shade(@ww_accent, 1.1); }
@@ -96,11 +85,14 @@ button.ww-primary:active { background-color: shade(@ww_accent, 0.9); }
 button.ww-primary.ww-cancel { background-color: #b45309; box-shadow: none; }
 button.ww-primary:disabled { background-color: alpha(@ww_accent, 0.35); color: alpha(white, 0.6); box-shadow: none; }
 
+button.ww-tool, button.ww-tool * {
+  color: @ww_text;
+}
 button.ww-tool {
   background-color: rgba(30, 41, 59, 0.75);
   border: 1px solid @ww_line;
-  border-radius: 8px; padding: 4px 14px; min-height: 30px;
-  color: @ww_text; font-weight: 600; font-size: 13px; letter-spacing: 0.4px;
+  border-radius: 8px; padding: 3px 12px; min-height: 26px;
+  font-weight: 600; font-size: 13px; letter-spacing: 0.4px;
 }
 button.ww-tool:hover { background-color: rgba(51, 65, 85, 0.85); }
 button.ww-flat { background: none; border: none; box-shadow: none; color: @ww_text2; min-height: 24px; min-width: 24px; padding: 2px; }
@@ -160,10 +152,12 @@ columnview.ww-table > listview > row > cell { padding: 3px 8px; }
 .ww-status-none, .ww-status-skipped { color: @ww_text2; }
 .ww-status-ipod { color: @ww_info; }
 
+checkbutton.ww-check check,
 checkbutton.ww-check > check {
   min-width: 15px; min-height: 15px; border-radius: 4px;
   background-color: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.45);
 }
+checkbutton.ww-check check:checked,
 checkbutton.ww-check > check:checked { background-color: @ww_accent; border-color: @ww_accent; color: white; }
 
 entry.ww-search, .ww-search {

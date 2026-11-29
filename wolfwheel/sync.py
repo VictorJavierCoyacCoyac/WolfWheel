@@ -185,6 +185,10 @@ class Session:
         self.db.write()
         self._save_state()
 
+    def delete_all_tracks(self):
+        """Vacía el iPod por completo (todas las canciones)."""
+        self.delete_tracks([t.dbid for t in self.db.tracks()])
+
     def delete_playlist(self, pl: gpod.Playlist):
         name = pl.name
         backup(self.mount)
