@@ -1,3 +1,3 @@
 #!/bin/sh
 # Lanzador de WolfWheel
-PYTHONPATH="/usr/lib/wolfwheel${PYTHONPATH:+:$PYTHONPATH}" WOLFWHEEL_GPOD_LIB=/usr/lib/wolfwheel/libwolfwheel_gpod.so exec python3 -m wolfwheel "$@"
+PYTHONPATH="/usr/lib/wolfwheel${PYTHONPATH:+:$PYTHONPATH}" WOLFWHEEL_GPOD_LIB=/usr/lib/wolfwheel/libwolfwheel_gpod.so exec /usr/bin/python3 -m wolfwheel "$@"
