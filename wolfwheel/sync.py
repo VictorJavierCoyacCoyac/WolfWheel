@@ -266,7 +266,7 @@ class Session:
                 plan.bytes_freed += by_dbid[dbid].size
 
         plan.bytes_needed = sum(i.est_size for i in plan.to_add)
-        plan.playlists = self._planned_playlists(settings, scan, folders)
+        plan.playlists = self._planned_playlists(settings, scan)
         plan.playlists_changed = self._playlists_differ(plan.playlists)
         return plan
 
@@ -323,13 +323,17 @@ class Session:
                 return True
         return False
 
-    def _planned_playlists(self, settings, scan, folders) -> dict[str, list[str]]:
+    def _planned_playlists(self, settings, scan) -> dict[str, list[str]]:
         pls: dict[str, list[str]] = {}
-        # Con una sola carpeta la lista sería igual a «Música» del iPod: no se crea
-        if settings.playlist_per_folder and len(folders) > 1:
-            for root in folders:
-                name = os.path.basename(os.path.normpath(root)) or root
-                pls[name] = [s.path for s in scan.songs if s.folder_root == root]
+        if settings.playlist_per_folder:
+            by_leaf: dict[str, list[str]] = {}
+            for s in scan.songs:
+                leaf = os.path.basename(os.path.normpath(os.path.dirname(s.path)))
+                by_leaf.setdefault(leaf or "Música", []).append(s.path)
+            # Si toda la música está suelta en una sola carpeta, la lista sería igual
+            # a «Música» del iPod: no tiene caso crearla
+            if len(by_leaf) > 1:
+                pls.update(by_leaf)
         if settings.import_m3u:
             known = {s.path for s in scan.songs}
             real = {os.path.realpath(p): p for p in known}

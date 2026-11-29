@@ -31,7 +31,7 @@ window.wolfwheel.background {
   border-radius: 12.5px;
   background-color: alpha(@ww_surface, 0.78);
 }
-.ww-body { padding: 4px 14px 14px 14px; }
+.ww-body { padding: 3px 10px 10px 10px; }
 
 /* Barra de título */
 .ww-header, .ww-header:backdrop {
@@ -39,20 +39,21 @@ window.wolfwheel.background {
   box-shadow: none;
   border: none;
   color: @ww_text;
-  min-height: 40px;
+  min-height: 24px;
+  padding: 0 4px;
 }
-.ww-title { font-weight: 600; font-size: 13px; letter-spacing: 0.3px; }
+.ww-title { font-weight: 600; font-size: 11px; letter-spacing: 0.3px; }
 .ww-title-icon { color: @ww_info; }
 
 /* Paneles */
 .ww-panel {
   background-color: @ww_panel;
   border: 1px solid @ww_line;
-  border-radius: 12px;
-  padding: 9px 12px;
+  border-radius: 10px;
+  padding: 6px 9px;
 }
 .ww-panel-title {
-  font-size: 12px; font-weight: 600; letter-spacing: 0.6px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.6px;
   color: #dbe3ee;
 }
 .ww-dim { color: @ww_text2; }
@@ -63,8 +64,8 @@ window.wolfwheel.background {
 .ww-err { color: @ww_err; }
 
 /* Tarjeta del dispositivo */
-.ww-device-name { font-size: 17px; font-weight: 500; color: @ww_text; }
-.ww-device-line { font-size: 14px; color: #dbe3ee; }
+.ww-device-name { font-size: 15px; font-weight: 500; color: @ww_text; }
+.ww-device-line { font-size: 12.5px; color: #dbe3ee; }
 progressbar.ww-storage > trough { min-height: 8px; border-radius: 99px; background-color: rgba(148, 163, 184, 0.18); }
 progressbar.ww-storage > trough > progress { min-height: 8px; border-radius: 99px; background-color: @ww_accent; }
 progressbar.ww-storage.ww-full > trough > progress { background-color: @ww_warn; }
@@ -76,8 +77,8 @@ button.ww-primary, button.ww-primary * {
 button.ww-primary {
   background-color: @ww_accent;
   background-image: linear-gradient(180deg, alpha(white, 0.10), alpha(white, 0));
-  font-weight: 600; letter-spacing: 0.6px;
-  border-radius: 8px; min-height: 30px; padding: 0 16px;
+  font-weight: 600; letter-spacing: 0.6px; font-size: 12.5px;
+  border-radius: 7px; min-height: 24px; padding: 0 14px;
   box-shadow: 0 4px 16px alpha(@ww_accent, 0.35);
 }
 button.ww-primary:hover { background-color: shade(@ww_accent, 1.1); }
@@ -91,11 +92,14 @@ button.ww-tool, button.ww-tool * {
 button.ww-tool {
   background-color: rgba(30, 41, 59, 0.75);
   border: 1px solid @ww_line;
-  border-radius: 8px; padding: 3px 12px; min-height: 26px;
-  font-weight: 600; font-size: 13px; letter-spacing: 0.4px;
+  border-radius: 7px; padding: 2px 9px; min-height: 21px;
+  font-weight: 600; font-size: 11.5px; letter-spacing: 0.4px;
 }
 button.ww-tool:hover { background-color: rgba(51, 65, 85, 0.85); }
-button.ww-flat { background: none; border: none; box-shadow: none; color: @ww_text2; min-height: 24px; min-width: 24px; padding: 2px; }
+button.ww-tool.ww-select-all:checked {
+  background-color: alpha(@ww_accent, 0.3); border-color: @ww_accent; color: white;
+}
+button.ww-flat { background: none; border: none; box-shadow: none; color: @ww_text2; min-height: 18px; min-width: 18px; padding: 2px; }
 button.ww-flat:hover { color: @ww_text; background-color: alpha(white, 0.06); }
 
 /* Cola */
@@ -127,42 +131,48 @@ image.ww-state.converting, image.ww-state.copying { animation: ww-spin 1.4s line
 
 /* Biblioteca */
 .ww-sidebar { background: none; }
-.ww-sidebar > row { border-radius: 7px; padding: 6px 8px; margin: 1px 0; color: @ww_text; }
+.ww-sidebar > row { border-radius: 6px; padding: 4px 7px; margin: 0; color: @ww_text; }
 .ww-sidebar > row:hover { background-color: alpha(white, 0.05); }
 .ww-sidebar > row:selected { background-color: rgba(59, 130, 246, 0.22); }
-.ww-sidebar > row.ww-child { padding: 3px 8px 3px 30px; font-size: 13px; color: #cbd5e1; }
+.ww-sidebar > row.ww-child { padding: 2px 7px 2px 26px; font-size: 11.5px; color: #cbd5e1; }
+.ww-folderlist.ww-sidebar > row.ww-child { padding-left: 4px; }
 .ww-sidebar .ww-folder { color: #60a5fa; }
-.ww-sidebar .ww-count { color: @ww_text2; font-size: 11px; }
+.ww-sidebar .ww-count { color: @ww_text2; font-size: 10.5px; }
 
 columnview.ww-table, columnview.ww-table > listview {
-  background: none; color: @ww_text; font-size: 13.5px;
+  background: none; color: @ww_text; font-size: 12px;
 }
 columnview.ww-table > header > button {
   background: none; border: none; box-shadow: none;
-  color: #dbe3ee; font-weight: 600; font-size: 13px;
-  padding: 4px 8px; border-bottom: 1px solid @ww_line;
+  color: #dbe3ee; font-weight: 600; font-size: 11.5px;
+  padding: 2px 6px; border-bottom: 1px solid @ww_line;
 }
-columnview.ww-table > listview > row { padding: 0; border-radius: 0; }
+columnview.ww-table > listview > row { padding: 0; border-radius: 0; min-height: 22px; }
 columnview.ww-table > listview > row:nth-child(even) { background-color: alpha(white, 0.02); }
 columnview.ww-table > listview > row:hover { background-color: alpha(white, 0.05); }
 columnview.ww-table > listview > row:selected { background-color: rgba(59, 130, 246, 0.28); }
-columnview.ww-table > listview > row > cell { padding: 3px 8px; }
+columnview.ww-table > listview > row > cell { padding: 1px 6px; }
 .ww-status-synced { color: @ww_ok; }
 .ww-status-pending, .ww-status-changed { color: @ww_warn; }
 .ww-status-none, .ww-status-skipped { color: @ww_text2; }
 .ww-status-ipod { color: @ww_info; }
 
-checkbutton.ww-check check,
-checkbutton.ww-check > check {
-  min-width: 15px; min-height: 15px; border-radius: 4px;
+/* Casilla de selección: botón pequeño (no el "check" nativo de GTK, que en
+ * este tema insiste en verse como un círculo sin importar el CSS). */
+button.ww-check2 {
+  min-width: 15px; min-height: 15px; padding: 0; margin: 0;
+  border-radius: 4px;
   background-color: rgba(15, 23, 42, 0.6); border: 1px solid rgba(148, 163, 184, 0.45);
+  box-shadow: none;
 }
-checkbutton.ww-check check:checked,
-checkbutton.ww-check > check:checked { background-color: @ww_accent; border-color: @ww_accent; color: white; }
+button.ww-check2 > image { opacity: 0; -gtk-icon-size: 11px; color: white; }
+button.ww-check2:checked { background-color: @ww_accent; border-color: @ww_accent; }
+button.ww-check2:checked > image { opacity: 1; }
+button.ww-check2:hover { border-color: @ww_accent; }
 
 entry.ww-search, .ww-search {
   background-color: rgba(15, 23, 42, 0.55); border: 1px solid @ww_line;
-  border-radius: 7px; min-height: 28px; color: @ww_text;
+  border-radius: 6px; min-height: 20px; color: @ww_text; font-size: 12px;
 }
 
 /* Registro */

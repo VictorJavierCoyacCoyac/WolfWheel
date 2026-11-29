@@ -33,9 +33,9 @@ def _label(text="", *classes, **kw):
 
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="WOLFWHEEL", default_width=960,
-                         default_height=680)
-        self.set_size_request(820, 600)
+        super().__init__(application=app, title="WOLFWHEEL", default_width=940,
+                         default_height=600)
+        self.set_size_request(760, 500)
         self.add_css_class("wolfwheel")
         style_mgr = Adw.StyleManager.get_default()
         style_mgr.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
@@ -79,7 +79,7 @@ class MainWindow(Adw.ApplicationWindow):
         frame.append(surface)
         surface.append(self._build_header())
 
-        grid = Gtk.Grid(row_spacing=10, column_spacing=10, column_homogeneous=True,
+        grid = Gtk.Grid(row_spacing=8, column_spacing=8, column_homogeneous=True,
                         css_classes=["ww-body"], vexpand=True)
         surface.append(grid)
         grid.attach(self._build_device(), 0, 0, 9, 1)
@@ -99,14 +99,16 @@ class MainWindow(Adw.ApplicationWindow):
     # =====================================================================
     def _build_header(self):
         hb = Adw.HeaderBar(css_classes=["ww-header"], decoration_layout="")
-        box = Gtk.Box(spacing=8)
-        box.append(Gtk.Image(icon_name="multimedia-player-symbolic", css_classes=["ww-title-icon"]))
+        box = Gtk.Box(spacing=6)
+        icon = Gtk.Image(icon_name="multimedia-player-symbolic", css_classes=["ww-title-icon"])
+        icon.set_pixel_size(13)
+        box.append(icon)
         self.title_label = _label("WOLFWHEEL - Sync Local Music to iPod 5G", "ww-title")
         box.append(self.title_label)
         hb.set_title_widget(box)
         logo = Gtk.Button(css_classes=["ww-flat"], tooltip_text="Acerca de WOLFWHEEL")
         pic = Gtk.Picture.new_for_filename(str(HERE / "assets" / "wolf.svg"))
-        pic.set_size_request(28, 28)
+        pic.set_size_request(18, 18)
         pic.set_can_shrink(True)
         logo.set_child(pic)
         logo.connect("clicked", lambda *_: self.get_application().activate_action("about"))
@@ -114,17 +116,17 @@ class MainWindow(Adw.ApplicationWindow):
         return hb
 
     def _panel(self, title):
-        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, css_classes=["ww-panel"])
-        head = Gtk.Box(spacing=10)
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["ww-panel"])
+        head = Gtk.Box(spacing=8)
         head.append(_label(title, "ww-panel-title"))
         panel.append(head)
         return panel, head
 
     def _build_device(self):
         panel, head = self._panel("DISPOSITIVO CONECTADO")
-        row = Gtk.Box(spacing=20, vexpand=True)
+        row = Gtk.Box(spacing=14, vexpand=True)
         panel.append(row)
-        self.art = IpodArt(84, 120)
+        self.art = IpodArt(70, 100)
         row.append(self.art)
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, hexpand=True,
                        valign=Gtk.Align.CENTER)
@@ -198,8 +200,8 @@ class MainWindow(Adw.ApplicationWindow):
                                       css_classes=["ww-search"])
         self.search.connect("search-changed", lambda *_: self._refilter())
         head.append(self.search)
-        self.sel_all = Gtk.CheckButton(label="Todas", css_classes=["ww-check"],
-                                       tooltip_text="Marcar o desmarcar todas las de la vista")
+        self.sel_all = Gtk.ToggleButton(label="Todas", css_classes=["ww-tool", "ww-select-all"],
+                                        tooltip_text="Marcar o desmarcar todas las de la vista")
         self.sel_all.connect("toggled", self._on_select_all)
         head.append(self.sel_all)
         self.btn_remove = Gtk.Button(label="Quitar del iPod", css_classes=["ww-tool"], visible=False)
@@ -210,12 +212,12 @@ class MainWindow(Adw.ApplicationWindow):
         rb.connect("clicked", lambda *_: self.rescan_library())
         head.append(rb)
 
-        body = Gtk.Box(spacing=10, vexpand=True)
+        body = Gtk.Box(spacing=8, vexpand=True)
         panel.append(body)
         self.sidebar = Gtk.ListBox(css_classes=["ww-sidebar"],
                                    selection_mode=Gtk.SelectionMode.SINGLE)
         self.sidebar.connect("row-activated", self._on_sidebar)
-        body.append(Gtk.ScrolledWindow(child=self.sidebar, width_request=180,
+        body.append(Gtk.ScrolledWindow(child=self.sidebar, width_request=160,
                                        hscrollbar_policy=Gtk.PolicyType.NEVER))
         body.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
 
@@ -235,7 +237,15 @@ class MainWindow(Adw.ApplicationWindow):
         self._add_text_column("Álbum", "album", expand=True)
         self._add_status_column()
         self._add_size_column()
-        body.append(Gtk.ScrolledWindow(child=self.table, hexpand=True, min_content_height=150))
+
+        self.content_stack = Gtk.Stack(hexpand=True)
+        self.content_stack.add_named(
+            Gtk.ScrolledWindow(child=self.table, hexpand=True, min_content_height=120), "table")
+        self.folder_list = Gtk.ListBox(css_classes=["ww-sidebar", "ww-folderlist"],
+                                       selection_mode=Gtk.SelectionMode.NONE)
+        self.content_stack.add_named(
+            Gtk.ScrolledWindow(child=self.folder_list, min_content_height=120), "folders")
+        body.append(self.content_stack)
         self._build_sidebar({})
         return panel
 
@@ -264,11 +274,18 @@ class MainWindow(Adw.ApplicationWindow):
         return panel
 
     # ---------- columnas de la tabla ----------
+    @staticmethod
+    def _make_check(active=False):
+        cb = Gtk.ToggleButton(css_classes=["ww-check2"], active=active, valign=Gtk.Align.CENTER,
+                              halign=Gtk.Align.CENTER)
+        cb.set_child(Gtk.Image(icon_name="object-select-symbolic"))
+        return cb
+
     def _add_check_column(self):
         fac = Gtk.SignalListItemFactory()
 
         def setup(_f, li):
-            cb = Gtk.CheckButton(css_classes=["ww-check"], halign=Gtk.Align.CENTER)
+            cb = self._make_check()
             cb._hid = cb.connect("toggled", self._on_row_check)
             cb.item = None
             li.set_child(cb)
@@ -367,21 +384,35 @@ class MainWindow(Adw.ApplicationWindow):
         while (r := self.sidebar.get_row_at_index(0)) is not None:
             self.sidebar.remove(r)
         self.side_children: dict[str, list] = {}
+        self.folder_groups = groups.get("folder", {})
         for kind, title in CATEGORIES:
             head = self._side_row(title, "folder-symbolic", kind=kind)
             head.expanded = False
             self.sidebar.append(head)
             kids = []
-            for value, n in sorted(groups.get(kind, {}).items(), key=lambda kv: kv[0].lower()):
-                r = self._side_row(value or "(desconocido)", count=n, child=True, kind=kind, value=value)
-                self.sidebar.append(r)
-                kids.append(r)
+            if kind != "folder":
+                for value, n in sorted(groups.get(kind, {}).items(), key=lambda kv: kv[0].lower()):
+                    r = self._side_row(value or "(desconocido)", count=n, child=True, kind=kind,
+                                       value=value)
+                    self.sidebar.append(r)
+                    kids.append(r)
             self.side_children[kind] = kids
         self.side_ipod = self._side_row("En el iPod", "multimedia-player-symbolic", kind="ipod")
         self.sidebar.append(self.side_ipod)
         self.sidebar.select_row(self.sidebar.get_row_at_index(0))
 
     def _on_sidebar(self, _lb, row):
+        if row.kind == "folder" and not row.is_child:
+            self._set_mode("folders")
+            self.filter_kind = self.filter_value = None
+            self.search.set_visible(False)
+            self.sel_all.set_visible(False)
+            self.content_stack.set_visible_child_name("folders")
+            self._refresh_folder_browser()
+            return
+        self.search.set_visible(True)
+        self.sel_all.set_visible(True)
+        self.content_stack.set_visible_child_name("table")
         if row.kind == "ipod":
             self._set_mode("ipod")
             self.filter_kind = self.filter_value = None
@@ -395,6 +426,49 @@ class MainWindow(Adw.ApplicationWindow):
             self._set_mode("library")
             self.filter_kind, self.filter_value = row.kind, row.value
         self._refilter()
+
+    def _refresh_folder_browser(self):
+        while (r := self.folder_list.get_row_at_index(0)) is not None:
+            self.folder_list.remove(r)
+        if not self.scan:
+            return
+        by_folder: dict[str, list] = {}
+        for s in self.scan.songs:
+            key = os.path.relpath(os.path.dirname(s.path), s.folder_root)
+            by_folder.setdefault(key, []).append(s)
+        for key in sorted(by_folder, key=str.lower):
+            songs = by_folder[key]
+            paths = [s.path for s in songs]
+            included = sum(1 for p in paths if p not in self.excluded)
+            row = Gtk.ListBoxRow(activatable=False, selectable=False, css_classes=["ww-child"])
+            box = Gtk.Box(spacing=8)
+            chk = self._make_check(included == len(paths))
+            count_lbl = _label(f"{included}/{len(paths)}", "ww-count")
+
+            def on_toggle(btn, paths=paths, count_lbl=count_lbl):
+                on_ = btn.get_active()
+                for p in paths:
+                    if on_:
+                        self.excluded.discard(p)
+                    else:
+                        self.excluded.add(p)
+                count_lbl.set_label(f"{len(paths) if on_ else 0}/{len(paths)}")
+                self._schedule_save()
+                self._paint_statuses_for(paths)
+                self.refresh_queue()
+            chk.connect("toggled", on_toggle)
+            box.append(chk)
+            box.append(Gtk.Image(icon_name="folder-symbolic", css_classes=["ww-folder"]))
+            box.append(_label(key, hexpand=True, ellipsize=Pango.EllipsizeMode.END))
+            box.append(count_lbl)
+            row.set_child(box)
+            self.folder_list.append(row)
+
+    def _paint_statuses_for(self, paths):
+        wanted = set(paths)
+        for r in self.lib_store:
+            if r.path in wanted:
+                self._paint_status(r)
 
     def _lib_match(self, item):
         if self.filter_kind and item.song is not None:
@@ -423,7 +497,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.btn_remove.set_visible(mode == "ipod")
         if mode == "ipod":
             self._fill_ipod_rows()
-        else:
+        elif mode == "library":
             self._fill_library_rows()
 
     def _visible_rows(self):
