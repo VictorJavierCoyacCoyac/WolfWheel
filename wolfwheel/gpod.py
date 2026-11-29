@@ -39,6 +39,33 @@ GEN_SHORT = {
     "classic65": "6.5ª gen", "classic7": "7ª gen",
 }
 
+# Identificadores de modelo (ModelNumStr, sin la letra inicial) para los iPod que
+# WOLFWHEEL soporta, tomados de la tabla interna de libgpod (src/itdb_device.c).
+# Sirven para corregir un iPod cuyo SysInfo viene vacío o incompleto y que por
+# eso se muestra como "modelo sin identificar" (sin esto tampoco se graban bien
+# las portadas, ya que libgpod necesita la generación exacta para saber en qué
+# tamaño/formato de miniatura codificarlas).
+IPOD_MODELS = [
+    ("A002", "iPod Video (5ª gen.) · 30 GB · blanco"),
+    ("A146", "iPod Video (5ª gen.) · 30 GB · negro"),
+    ("A003", "iPod Video (5ª gen.) · 60 GB · blanco"),
+    ("A147", "iPod Video (5ª gen.) · 60 GB · negro"),
+    ("A452", "iPod Video (5ª gen.) · 30 GB · edición U2"),
+    ("A444", "iPod Video (5.5ª gen.) · 30 GB · blanco"),
+    ("A446", "iPod Video (5.5ª gen.) · 30 GB · negro"),
+    ("A664", "iPod Video (5.5ª gen.) · 30 GB · edición U2"),
+    ("A448", "iPod Video (5.5ª gen.) · 80 GB · blanco"),
+    ("A450", "iPod Video (5.5ª gen.) · 80 GB · negro"),
+    ("B029", "iPod Classic (1ª gen.) · 80 GB · plateado"),
+    ("B147", "iPod Classic (1ª gen.) · 80 GB · negro"),
+    ("B145", "iPod Classic (1ª gen.) · 160 GB · plateado"),
+    ("B150", "iPod Classic (1ª gen.) · 160 GB · negro"),
+    ("B562", "iPod Classic (2ª gen.) · 120 GB · plateado"),
+    ("B565", "iPod Classic (2ª gen.) · 120 GB · negro"),
+    ("C293", "iPod Classic (3ª gen.) · 160 GB · plateado"),
+    ("C297", "iPod Classic (3ª gen.) · 160 GB · negro"),
+]
+
 
 def parse_firmware(raw: str | None) -> str:
     """'0x01308000 (1.3)' -> '1.3'; '0x01328000' -> '1.3.2'."""

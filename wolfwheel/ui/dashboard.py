@@ -160,7 +160,12 @@ class MainWindow(Adw.ApplicationWindow):
                                    tooltip_text="Borra TODAS las canciones del iPod")
         self.btn_wipe.set_child(Adw.ButtonContent(icon_name="user-trash-symbolic", label="Vaciar iPod"))
         self.btn_wipe.connect("clicked", lambda *_: self.confirm_wipe())
-        for b in (self.btn_prepare, self.btn_find, self.btn_eject, self.btn_wipe):
+        self.btn_identify = Gtk.Button(label="Identificar modelo", css_classes=["ww-tool"],
+                                       visible=False,
+                                       tooltip_text="El iPod no se reconoce; identifícalo a mano")
+        self.btn_identify.connect("clicked", lambda *_: dialogs.identify_model_dialog(self))
+        for b in (self.btn_prepare, self.btn_find, self.btn_eject, self.btn_wipe,
+                  self.btn_identify):
             acts.append(b)
         info.append(acts)
         return panel
@@ -853,6 +858,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.btn_eject.set_visible(False)
         self.btn_wipe.set_visible(False)
         self.btn_prepare.set_visible(False)
+        self.btn_identify.set_visible(False)
         self.btn_find.set_visible(True)
         self.title_label.set_label("WOLFWHEEL - Sync Local Music to iPod 5G")
 
@@ -890,6 +896,7 @@ class MainWindow(Adw.ApplicationWindow):
         if not ok:
             self.dev_msg.add_css_class("ww-warn")
         self.btn_prepare.set_visible(not ok)
+        self.btn_identify.set_visible(info["family"] == "unknown")
         self.btn_eject.set_visible(True)
         self.btn_wipe.set_visible(True)
         self.btn_find.set_visible(False)

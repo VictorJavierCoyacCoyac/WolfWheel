@@ -159,6 +159,20 @@ class Session:
         self.info = self.db.info()
         return guid
 
+    def set_model(self, model_number: str):
+        """Corrige el modelo cuando el iPod no se reconoce (SysInfo vacío o
+        incompleto): sin esto no se sabe la generación exacta y las portadas
+        no se graban bien aunque parezca que sí (ver gpod.IPOD_MODELS)."""
+        backup(self.mount)
+        if not self.db.set_sysinfo("ModelNumStr", f"M{model_number}"):
+            raise SyncError("No pude guardar el identificador de modelo en el iPod.")
+        # libgpod guarda en caché la info del modelo al abrir la base; hay que
+        # reabrir para que se note el cambio (confirmado: self.db.info() solo,
+        # sin reabrir, sigue mostrando "sin identificar").
+        self.db.close()
+        self.db = gpod.Database(self.mount.mountpoint)
+        self.info = self.db.info()
+
     # ---------- canciones del iPod ----------
     def ipod_tracks(self) -> list[dict]:
         out = []

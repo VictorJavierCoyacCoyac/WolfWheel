@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import threading
 
 import gi
 
@@ -9,7 +10,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from .. import convert  # noqa: E402
+from .. import convert, gpod  # noqa: E402
 from ..config import BACKUP_DIR  # noqa: E402
 
 
@@ -213,6 +214,62 @@ def formats_dialog(win):
         g3.add(Adw.ActionRow(title="Falta ffmpeg",
                              subtitle="Instálalo con: sudo pacman -S ffmpeg"))
         page.add(g3)
+    dlg.present_to()
+
+
+# ---------------------------------------------------------------------------
+def identify_model_dialog(win):
+    """Corrige el modelo cuando el iPod se muestra como «sin identificar»."""
+    dlg = _new_dialog(win, "Identificar modelo")
+    page = Adw.PreferencesPage(title="Modelo", icon_name="dialog-question-symbolic")
+    dlg.add(page)
+
+    g = Adw.PreferencesGroup(
+        title="¿Qué modelo de iPod es?",
+        description="WOLFWHEEL no pudo leer el modelo de tu iPod (su archivo SysInfo viene "
+                    "vacío o incompleto). Sin esto se muestra «modelo sin identificar» y las "
+                    "portadas no se graban bien, aunque parezca que sí. Elige el modelo que "
+                    "coincida con la capacidad que ves en «DISPOSITIVO CONECTADO».")
+    combo = Adw.ComboRow(title="Modelo",
+                         model=Gtk.StringList.new([d for _, d in gpod.IPOD_MODELS]))
+    g.add(combo)
+    btn = Gtk.Button(label="Aplicar", css_classes=["ww-primary", "suggested-action"],
+                     valign=Gtk.Align.CENTER)
+    g.set_header_suffix(btn)
+    page.add(g)
+
+    def apply(*_):
+        model_number = gpod.IPOD_MODELS[combo.get_selected()][0]
+        btn.set_sensitive(False)
+
+        def work():
+            try:
+                win.session.set_model(model_number)
+                GLib.idle_add(after, None)
+            except Exception as e:  # noqa: BLE001
+                GLib.idle_add(after, str(e))
+
+        def after(err):
+            btn.set_sensitive(True)
+            if err:
+                win.log.add("E", f"No se pudo identificar el modelo: {err}")
+                win._alert("No se pudo identificar el modelo", err)
+                return False
+            win._refresh_device()
+            win.log.add("OK", f"Modelo identificado: {win.session.info['family_name']}.")
+            win.toast("Modelo identificado correctamente")
+            had_tracks = bool(win.session.ipod_tracks())
+            dlg.close()
+            if had_tracks:
+                win._alert("Un paso más",
+                          "Si ya tenías canciones en el iPod, sus portadas no se grabaron "
+                          "bien antes de esta corrección. Ve a CONFIGURACIÓN → "
+                          "Sincronización → «Actualizar portadas de lo que ya está en el "
+                          "iPod» para corregirlas sin volver a copiar el audio.")
+            return False
+        threading.Thread(target=work, daemon=True).start()
+
+    btn.connect("clicked", apply)
     dlg.present_to()
 
 
