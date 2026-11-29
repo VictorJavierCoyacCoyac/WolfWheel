@@ -98,22 +98,25 @@ class MainWindow(Adw.ApplicationWindow):
     # Construcción
     # =====================================================================
     def _build_header(self):
-        hb = Adw.HeaderBar(css_classes=["ww-header"], decoration_layout="")
-        box = Gtk.Box(spacing=6)
+        # Adw.HeaderBar trae su propio relleno interno que el CSS no logra
+        # reducir más allá de cierto punto; con Gtk.WindowHandle controlamos
+        # el alto por completo (sigue permitiendo arrastrar/mover la ventana)
+        # y queda del mismo tamaño que el título de un panel normal.
+        box = Gtk.Box(spacing=5, css_classes=["ww-header"])
         icon = Gtk.Image(icon_name="multimedia-player-symbolic", css_classes=["ww-title-icon"])
         icon.set_pixel_size(10)
         box.append(icon)
         self.title_label = _label("WOLFWHEEL - Sync Local Music to iPod 5G", "ww-title")
         box.append(self.title_label)
-        hb.set_title_widget(box)
+        box.append(Gtk.Box(hexpand=True))
         logo = Gtk.Button(css_classes=["ww-flat"], tooltip_text="Acerca de WOLFWHEEL")
         pic = Gtk.Picture.new_for_filename(str(HERE / "assets" / "wolf.svg"))
-        pic.set_size_request(13, 13)
+        pic.set_size_request(12, 12)
         pic.set_can_shrink(True)
         logo.set_child(pic)
         logo.connect("clicked", lambda *_: self.get_application().activate_action("about"))
-        hb.pack_end(logo)
-        return hb
+        box.append(logo)
+        return Gtk.WindowHandle(child=box)
 
     def _panel(self, title):
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["ww-panel"])
@@ -197,18 +200,25 @@ class MainWindow(Adw.ApplicationWindow):
         head.append(self.lib_sub)
         head.append(Gtk.Box(hexpand=True))
         self.search = Gtk.SearchEntry(placeholder_text="Buscar…", width_chars=24,
-                                      css_classes=["ww-search"])
+                                      css_classes=["ww-search"], valign=Gtk.Align.CENTER)
+        self.search.set_size_request(-1, 14)
         self.search.connect("search-changed", lambda *_: self._refilter())
         head.append(self.search)
         self.sel_all = Gtk.ToggleButton(label="Todas", css_classes=["ww-tool", "ww-select-all"],
-                                        tooltip_text="Marcar o desmarcar todas las de la vista")
+                                        tooltip_text="Marcar o desmarcar todas las de la vista",
+                                        valign=Gtk.Align.CENTER)
+        self.sel_all.set_size_request(-1, 14)
         self.sel_all.connect("toggled", self._on_select_all)
         head.append(self.sel_all)
-        self.btn_remove = Gtk.Button(label="Quitar del iPod", css_classes=["ww-tool"], visible=False)
+        self.btn_remove = Gtk.Button(label="Quitar del iPod", css_classes=["ww-tool"], visible=False,
+                                     valign=Gtk.Align.CENTER)
+        self.btn_remove.set_size_request(-1, 14)
         self.btn_remove.connect("clicked", lambda *_: self.confirm_remove())
         head.append(self.btn_remove)
         rb = Gtk.Button(icon_name="view-refresh-symbolic", css_classes=["ww-flat"],
+                        valign=Gtk.Align.CENTER,
                         tooltip_text="Volver a leer las carpetas")
+        rb.set_size_request(14, 14)
         rb.connect("clicked", lambda *_: self.rescan_library())
         head.append(rb)
 

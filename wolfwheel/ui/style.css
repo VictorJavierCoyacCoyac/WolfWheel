@@ -34,13 +34,10 @@ window.wolfwheel.background {
 .ww-body { padding: 3px 10px 10px 10px; }
 
 /* Barra de título */
-.ww-header, .ww-header:backdrop {
+.ww-header {
   background: none;
-  box-shadow: none;
-  border: none;
   color: @ww_text;
-  min-height: 12px;
-  padding: 0 4px;
+  padding: 3px 6px;
 }
 .ww-title { font-weight: 600; font-size: 10px; letter-spacing: 0.3px; }
 .ww-title-icon { color: @ww_info; }
@@ -178,7 +175,9 @@ button.ww-check2:hover { border-color: @ww_accent; }
 entry.ww-search, .ww-search {
   background-color: rgba(15, 23, 42, 0.55); border: 1px solid @ww_line;
   border-radius: 6px; min-height: 12px; color: @ww_text; font-size: 10.5px;
+  padding: 1px 6px;
 }
+entry.ww-search image { -gtk-icon-size: 11px; }
 
 /* Registro */
 .ww-console, .ww-console > text {
