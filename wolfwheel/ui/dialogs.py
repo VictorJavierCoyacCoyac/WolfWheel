@@ -110,6 +110,13 @@ def settings_dialog(win):
     _switch(g2, st, "artwork", "Copiar portadas", "Usa la portada de la canción o cover.jpg")
     _switch(g2, st, "remove_missing", "Quitar del iPod lo que borré de mis carpetas",
             "Sólo afecta a canciones que copió WOLFWHEEL", win.refresh_queue)
+    r_art = Adw.ActionRow(
+        title="Actualizar portadas de lo que ya está en el iPod",
+        subtitle="Pone la portada sin volver a copiar el audio (por si sincronizaste antes "
+                 "de activar «Copiar portadas»)", activatable=True)
+    r_art.add_suffix(Gtk.Image(icon_name="view-refresh-symbolic"))
+    r_art.connect("activated", lambda *_: win.refresh_artwork())
+    g2.add(r_art)
     page.add(g2)
 
     g_auto = Adw.PreferencesGroup(

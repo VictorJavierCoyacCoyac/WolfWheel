@@ -1128,6 +1128,33 @@ class MainWindow(Adw.ApplicationWindow):
         self.refresh_queue()
         return False
 
+    def refresh_artwork(self):
+        if not self.session or self.busy:
+            self.toast("Conecta tu iPod primero")
+            return
+        if self.scan is None:
+            self.toast("Aún estoy leyendo tu música")
+            return
+        s, scan = self.session, self.scan
+        self.log.add("I", "Actualizando portadas de lo que ya está en el iPod…")
+
+        def work():
+            try:
+                n = s.refresh_artwork(scan)
+                GLib.idle_add(self._after_refresh_artwork, n, None)
+            except Exception as e:  # noqa: BLE001
+                GLib.idle_add(self._after_refresh_artwork, 0, str(e))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _after_refresh_artwork(self, n, err):
+        if err:
+            self.log.add("E", f"No se pudieron actualizar las portadas: {err}")
+            self._alert("No se pudieron actualizar las portadas", err)
+        else:
+            self.log.add("OK", f"Portadas actualizadas: {n} canción(es).")
+            self.toast(f"Portadas actualizadas: {n} canción(es)")
+        return False
+
     # =====================================================================
     # Utilidades
     # =====================================================================

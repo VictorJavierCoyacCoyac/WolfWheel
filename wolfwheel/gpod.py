@@ -177,6 +177,10 @@ class Track:
     def file_path(self) -> str | None:
         return _owned_str(lib().rg_track_file(self.ptr))
 
+    def set_artwork(self, data: bytes) -> bool:
+        """Pone o reemplaza la portada de una pista ya existente en la base."""
+        return bool(lib().rg_track_set_artwork(self.ptr, data, len(data)))
+
     def __eq__(self, other):
         return isinstance(other, Track) and other.ptr == self.ptr
 

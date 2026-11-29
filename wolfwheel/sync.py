@@ -189,6 +189,30 @@ class Session:
         """Vacía el iPod por completo (todas las canciones)."""
         self.delete_tracks([t.dbid for t in self.db.tracks()])
 
+    def refresh_artwork(self, scan: library.ScanResult) -> int:
+        """Pone o actualiza la portada de las canciones que YA están en el iPod,
+        sin volver a copiar el audio. Útil si se activó «Copiar portadas»
+        después de haber sincronizado, o si antes no se copiaban por el fallo
+        de detección de "self.info['artwork']" en iPods de modelo desconocido.
+        """
+        backup(self.mount)
+        by_dbid = {t.dbid: t for t in self.db.tracks()}
+        state_tracks = self.state["tracks"]
+        n = 0
+        for s in scan.songs:
+            entry = state_tracks.get(s.path)
+            if not entry:
+                continue
+            t = by_dbid.get(entry.get("dbid"))
+            if t is None:
+                continue
+            art = library.artwork_for(s)
+            if art and t.set_artwork(art):
+                n += 1
+        if n:
+            self.db.write()
+        return n
+
     def delete_playlist(self, pl: gpod.Playlist):
         name = pl.name
         backup(self.mount)
@@ -388,7 +412,13 @@ class Session:
 
         # 2) añadir
         self._converter = convert.Converter()
-        artwork_ok = settings.artwork and self.info["artwork"]
+        # No se usa self.info["artwork"] (itdb_device_supports_artwork): depende de que
+        # libgpod reconozca el modelo exacto por su ModelNumStr, y en iPods que no
+        # reconoce (ver "iPod (modelo sin identificar)") siempre da falso aunque el
+        # dispositivo sí tenga pantalla a color. WOLFWHEEL es solo para iPod 5G /
+        # Classic, que siempre soportan portadas, así que basta con la opción de la
+        # persona.
+        artwork_ok = settings.artwork
         total = len(plan.to_add)
         since_save = 0
         if total:
