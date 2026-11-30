@@ -1,7 +1,7 @@
 # Paquete local para Arch Linux. Uso:  makepkg -si   (dentro de esta carpeta)
 pkgname=wolfwheel
 pkgver=0.3.0
-pkgrel=3
+pkgrel=4
 pkgdesc="WOLFWHEEL: sincroniza tu música local con un iPod Video 5G / Classic con firmware original"
 arch=('x86_64' 'aarch64')
 license=('GPL-2.0-or-later')
