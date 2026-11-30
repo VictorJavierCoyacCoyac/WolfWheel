@@ -34,8 +34,8 @@ def _label(text="", *classes, **kw):
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="WOLFWHEEL", default_width=940,
-                         default_height=600)
-        self.set_size_request(760, 500)
+                         default_height=760)
+        self.set_size_request(760, 560)
         self.add_css_class("wolfwheel")
         style_mgr = Adw.StyleManager.get_default()
         style_mgr.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
@@ -127,7 +127,10 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _build_device(self):
         panel, head = self._panel("DISPOSITIVO CONECTADO")
-        row = Gtk.Box(spacing=14, vexpand=True)
+        # Sin vexpand: este panel solo necesita su tamaño natural. Si compite
+        # por el espacio sobrante con la biblioteca (que sí lo necesita para
+        # mostrar más de un par de canciones), se lo gana a la mitad.
+        row = Gtk.Box(spacing=14)
         panel.append(row)
         self.art = IpodArt(70, 100)
         row.append(self.art)
@@ -183,7 +186,7 @@ class MainWindow(Adw.ApplicationWindow):
         fac.connect("unbind", lambda _f, li: li.get_child().unbind())
         self.queue_view = Gtk.ListView(model=Gtk.NoSelection(model=self.queue_store), factory=fac,
                                        css_classes=["ww-queue"])
-        self.q_stack = Gtk.Stack(vexpand=True)
+        self.q_stack = Gtk.Stack()  # sin vexpand: ver nota en _build_device
         self.q_stack.add_named(Gtk.ScrolledWindow(child=self.queue_view, min_content_height=112,
                                                   hscrollbar_policy=Gtk.PolicyType.NEVER), "list")
         self.q_empty = _label("", "ww-placeholder", xalign=0.5, wrap=True,
@@ -255,7 +258,8 @@ class MainWindow(Adw.ApplicationWindow):
 
         self.content_stack = Gtk.Stack(hexpand=True)
         self.content_stack.add_named(
-            Gtk.ScrolledWindow(child=self.table, hexpand=True, min_content_height=120), "table")
+            Gtk.ScrolledWindow(child=self.table, hexpand=True, vexpand=True,
+                              min_content_height=260), "table")
         self.folder_list = Gtk.ListBox(css_classes=["ww-sidebar", "ww-folderlist"],
                                        selection_mode=Gtk.SelectionMode.NONE)
         self.content_stack.add_named(

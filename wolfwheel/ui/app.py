@@ -19,7 +19,6 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
-from .. import __version__  # noqa: E402
 from ..config import APP_ID  # noqa: E402
 
 
@@ -45,19 +44,8 @@ class WolfWheelApp(Adw.Application):
         self.window.present()
 
     def _about(self, *_):
-        kind = getattr(Adw, "AboutDialog", None) or Adw.AboutWindow
-        about = kind(
-            application_name="WOLFWHEEL",
-            application_icon=APP_ID, version=__version__,
-            comments="Sync Local Music to iPod 5G.\n"
-                     "Lleva tu música a un iPod Video o Classic con el firmware original de Apple.\n"
-                     "Usa libgpod, ffmpeg y mutagen.",
-            license_type=Gtk.License.GPL_2_0, developer_name="WOLFWHEEL")
-        if kind is Adw.AboutWindow:
-            about.set_transient_for(self.window)
-            about.present()
-        else:
-            about.present(self.window)
+        from . import dialogs
+        dialogs.about_dialog(self.window)
 
     def _help(self, *_):
         if self.window:

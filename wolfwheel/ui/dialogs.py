@@ -1,8 +1,9 @@
-"""Ventanas de Configuración, Formatos y Gestión de listas."""
+"""Ventanas de Configuración, Formatos, Gestión de listas y Acerca de."""
 from __future__ import annotations
 
 import os
 import threading
+from pathlib import Path
 
 import gi
 
@@ -10,8 +11,11 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from .. import convert, gpod  # noqa: E402
+from .. import __version__, convert, gpod  # noqa: E402
 from ..config import BACKUP_DIR  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+REPO_URL = "https://github.com/VictorJavierCoyacCoyac/WolfWheel"
 
 
 def _new_dialog(parent, title):
@@ -325,4 +329,56 @@ def playlists_dialog(win):
         refresh()
 
     refresh()
+    dlg.present_to()
+
+
+# ---------------------------------------------------------------------------
+def about_dialog(win):
+    """'Acerca de' propio de WOLFWHEEL (reemplaza el Adw.AboutDialog genérico,
+    que no comparte el tema oscuro/CSS del resto de la app)."""
+    dlg = _new_dialog(win, "Acerca de")
+
+    page = Adw.PreferencesPage()
+    dlg.add(page)
+
+    header = Adw.PreferencesGroup()
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER,
+                  margin_top=8, margin_bottom=4)
+    pic = Gtk.Picture.new_for_filename(str(HERE / "assets" / "wolf.svg"))
+    pic.set_size_request(72, 72)
+    pic.set_can_shrink(True)
+    box.append(pic)
+    name = Gtk.Label(label="WOLFWHEEL", css_classes=["ww-device-name"])
+    box.append(name)
+    ver = Gtk.Label(label=f"v{__version__}", css_classes=["ww-badge"])
+    box.append(ver)
+    desc = Gtk.Label(label="Lleva tu música a un iPod Video 5G o Classic con el firmware "
+                           "original de Apple.", css_classes=["ww-dim", "ww-small"],
+                     wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=42)
+    box.append(desc)
+    header.add(box)
+    page.add(header)
+
+    details = Adw.PreferencesGroup(title="Detalles")
+    details.add(Adw.ActionRow(title="Versión", subtitle=__version__))
+    details.add(Adw.ActionRow(title="Librerías", subtitle="libgpod, ffmpeg, mutagen"))
+    src = Adw.ActionRow(title="Código fuente", subtitle=REPO_URL.removeprefix("https://"),
+                        activatable=True)
+    src.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+    src.connect("activated", lambda *_: Gtk.UriLauncher.new(REPO_URL).launch(win, None, None, None))
+    details.add(src)
+    page.add(details)
+
+    legal = Adw.PreferencesGroup(title="Legal")
+    lic = Adw.ExpanderRow(title="Licencia", subtitle="GNU General Public License v2.0")
+    note = Gtk.Label(
+        label="WOLFWHEEL es software libre: puedes redistribuirlo y/o modificarlo bajo los "
+              "términos de la GPL v2 publicada por la Free Software Foundation.\n\nSe distribuye "
+              "con la esperanza de que sea útil, pero SIN GARANTÍA DE NINGÚN TIPO, ni siquiera la "
+              "garantía implícita de COMERCIALIZACIÓN o IDONEIDAD PARA UN PROPÓSITO PARTICULAR.",
+        wrap=True, margin_start=12, margin_end=12, margin_top=6, margin_bottom=10, xalign=0)
+    lic.add_row(note)
+    legal.add(lic)
+    page.add(legal)
+
     dlg.present_to()
