@@ -31,7 +31,7 @@ window.wolfwheel.background {
   border-radius: 12.5px;
   background-color: alpha(@ww_surface, 0.78);
 }
-.ww-body { padding: 3px 10px 10px 10px; }
+.ww-body { padding: 3px 10px 6px 10px; }
 
 /* Barra de título */
 .ww-header {

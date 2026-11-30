@@ -155,7 +155,7 @@ class ActivityLog(Gtk.ScrolledWindow):
     COLORS = {"I": "#38bdf8", "W": "#f59e0b", "OK": "#22c55e", "E": "#ef4444"}
 
     def __init__(self):
-        super().__init__(vexpand=False, min_content_height=110,
+        super().__init__(vexpand=False, min_content_height=78,
                          hscrollbar_policy=Gtk.PolicyType.AUTOMATIC)
         self.add_css_class("ww-console-frame")
         self.view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,

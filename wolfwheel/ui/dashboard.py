@@ -34,8 +34,8 @@ def _label(text="", *classes, **kw):
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title="WOLFWHEEL", default_width=940,
-                         default_height=760)
-        self.set_size_request(760, 560)
+                         default_height=600)
+        self.set_size_request(760, 500)
         self.add_css_class("wolfwheel")
         style_mgr = Adw.StyleManager.get_default()
         style_mgr.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
@@ -79,7 +79,7 @@ class MainWindow(Adw.ApplicationWindow):
         frame.append(surface)
         surface.append(self._build_header())
 
-        grid = Gtk.Grid(row_spacing=8, column_spacing=8, column_homogeneous=True,
+        grid = Gtk.Grid(row_spacing=6, column_spacing=8, column_homogeneous=True,
                         css_classes=["ww-body"], vexpand=True)
         surface.append(grid)
         grid.attach(self._build_device(), 0, 0, 9, 1)
@@ -187,7 +187,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.queue_view = Gtk.ListView(model=Gtk.NoSelection(model=self.queue_store), factory=fac,
                                        css_classes=["ww-queue"])
         self.q_stack = Gtk.Stack()  # sin vexpand: ver nota en _build_device
-        self.q_stack.add_named(Gtk.ScrolledWindow(child=self.queue_view, min_content_height=112,
+        self.q_stack.add_named(Gtk.ScrolledWindow(child=self.queue_view, min_content_height=60,
                                                   hscrollbar_policy=Gtk.PolicyType.NEVER), "list")
         self.q_empty = _label("", "ww-placeholder", xalign=0.5, wrap=True,
                               justify=Gtk.Justification.CENTER)
@@ -259,7 +259,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.content_stack = Gtk.Stack(hexpand=True)
         self.content_stack.add_named(
             Gtk.ScrolledWindow(child=self.table, hexpand=True, vexpand=True,
-                              min_content_height=260), "table")
+                              min_content_height=170), "table")
         self.folder_list = Gtk.ListBox(css_classes=["ww-sidebar", "ww-folderlist"],
                                        selection_mode=Gtk.SelectionMode.NONE)
         self.content_stack.add_named(
