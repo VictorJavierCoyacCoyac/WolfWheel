@@ -193,6 +193,45 @@ class ActivityLog(Gtk.ScrolledWindow):
 
 
 # ---------------------------------------------------------------------------
+# Toggle minimalista (sin usar Gtk.ToggleButton): GTK4/libadwaita le da a los
+# botones nativos un alto mínimo de ~38px incrustado en el propio widget (no
+# es un tema de CSS: se midió con widget.measure() y min-height/padding en 0
+# no cambiaron nada), así que para bajar de eso hay que prescindir del botón
+# real y armar el "click" a mano con un gesto.
+# ---------------------------------------------------------------------------
+class MiniToggle(Gtk.Box):
+    __gsignals__ = {"toggled": (GObject.SignalFlags.RUN_FIRST, None, ())}
+
+    def __init__(self, label, css_classes=(), tooltip_text=None):
+        super().__init__(css_classes=["ww-minitoggle", *css_classes], valign=Gtk.Align.CENTER)
+        self._active = False
+        self._label = Gtk.Label(label=label)
+        self.append(self._label)
+        if tooltip_text:
+            self.set_tooltip_text(tooltip_text)
+        gc = Gtk.GestureClick()
+        gc.connect("released", lambda *_: self.set_active(not self._active))
+        self.add_controller(gc)
+
+    def get_active(self):
+        return self._active
+
+    def set_active(self, value):
+        value = bool(value)
+        if value == self._active:
+            return
+        self._active = value
+        if value:
+            self.add_css_class("checked")
+        else:
+            self.remove_css_class("checked")
+        self.emit("toggled")
+
+    def set_label(self, text):
+        self._label.set_label(text)
+
+
+# ---------------------------------------------------------------------------
 # Modelos (GObject) para la cola y la tabla
 # ---------------------------------------------------------------------------
 class QueueItem(GObject.Object):

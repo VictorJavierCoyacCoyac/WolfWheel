@@ -16,7 +16,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from .. import __version__, convert, device, sync  # noqa: E402
 from ..config import APP_ID, Settings  # noqa: E402
 from . import dialogs  # noqa: E402
-from .widgets import (STATUS_TEXT, ActivityLog, IpodArt, LibRow, QueueItem,  # noqa: E402
+from .widgets import (STATUS_TEXT, ActivityLog, IpodArt, LibRow, MiniToggle, QueueItem,  # noqa: E402
                       QueueRow)
 
 HERE = Path(__file__).resolve().parent
@@ -207,15 +207,18 @@ class MainWindow(Adw.ApplicationWindow):
         self.lib_sub = _label("", "ww-dim", "ww-small")
         head.append(self.lib_sub)
         head.append(Gtk.Box(hexpand=True))
-        self.search = Gtk.SearchEntry(placeholder_text="Buscar…", width_chars=24,
-                                      css_classes=["ww-search"], valign=Gtk.Align.CENTER)
-        self.search.set_size_request(-1, 14)
-        self.search.connect("search-changed", lambda *_: self._refilter())
-        head.append(self.search)
-        self.sel_all = Gtk.ToggleButton(label="Todas", css_classes=["ww-tool", "ww-select-all"],
-                                        tooltip_text="Marcar o desmarcar todas las de la vista",
-                                        valign=Gtk.Align.CENTER)
-        self.sel_all.set_size_request(-1, 14)
+        search_wrap = Gtk.Box(spacing=4, css_classes=["ww-search2"], valign=Gtk.Align.CENTER)
+        icon = Gtk.Image(icon_name="system-search-symbolic", css_classes=["ww-dim"])
+        icon.set_pixel_size(10)
+        search_wrap.append(icon)
+        self.search = Gtk.Text(placeholder_text="Buscar…")
+        self.search.set_size_request(150, -1)
+        self.search.connect("changed", lambda *_: self._refilter())
+        search_wrap.append(self.search)
+        self.search_wrap = search_wrap
+        head.append(search_wrap)
+        self.sel_all = MiniToggle("Todas", css_classes=["ww-select-all"],
+                                  tooltip_text="Marcar o desmarcar todas las de la vista")
         self.sel_all.connect("toggled", self._on_select_all)
         head.append(self.sel_all)
         self.btn_remove = Gtk.Button(label="Quitar del iPod", css_classes=["ww-tool"], visible=False,
@@ -223,11 +226,12 @@ class MainWindow(Adw.ApplicationWindow):
         self.btn_remove.set_size_request(-1, 14)
         self.btn_remove.connect("clicked", lambda *_: self.confirm_remove())
         head.append(self.btn_remove)
-        rb = Gtk.Button(icon_name="view-refresh-symbolic", css_classes=["ww-flat"],
-                        valign=Gtk.Align.CENTER,
-                        tooltip_text="Volver a leer las carpetas")
-        rb.set_size_request(14, 14)
-        rb.connect("clicked", lambda *_: self.rescan_library())
+        rb = Gtk.Box(css_classes=["ww-iconbtn"], valign=Gtk.Align.CENTER,
+                     tooltip_text="Volver a leer las carpetas")
+        rb.append(Gtk.Image(icon_name="view-refresh-symbolic"))
+        rb_gc = Gtk.GestureClick()
+        rb_gc.connect("released", lambda *_: self.rescan_library())
+        rb.add_controller(rb_gc)
         head.append(rb)
 
         body = Gtk.Box(spacing=8, vexpand=True)
@@ -424,12 +428,12 @@ class MainWindow(Adw.ApplicationWindow):
         if row.kind == "folder" and not row.is_child:
             self._set_mode("folders")
             self.filter_kind = self.filter_value = None
-            self.search.set_visible(False)
+            self.search_wrap.set_visible(False)
             self.sel_all.set_visible(False)
             self.content_stack.set_visible_child_name("folders")
             self._refresh_folder_browser()
             return
-        self.search.set_visible(True)
+        self.search_wrap.set_visible(True)
         self.sel_all.set_visible(True)
         self.content_stack.set_visible_child_name("table")
         if row.kind == "ipod":

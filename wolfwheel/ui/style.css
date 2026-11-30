@@ -179,6 +179,34 @@ entry.ww-search, .ww-search {
 }
 entry.ww-search image { -gtk-icon-size: 11px; }
 
+/* Versión "a mano" del buscador y de los botones de la barra de biblioteca:
+ * Gtk.SearchEntry/Gtk.Button/Gtk.ToggleButton traen un alto mínimo de ~38px
+ * incrustado en el propio widget (confirmado con widget.measure(), no es
+ * CSS), así que para bajar de ahí hay que prescindir de esos widgets y usar
+ * una caja con un gesto de click en su lugar (ver MiniToggle en widgets.py). */
+.ww-search2 {
+  background-color: rgba(15, 23, 42, 0.55); border: 1px solid @ww_line;
+  border-radius: 6px; padding: 2px 6px; min-height: 0;
+}
+.ww-search2 text { background: none; color: @ww_text; font-size: 10.5px; min-height: 0; }
+.ww-search2 text > placeholder { color: @ww_text2; }
+
+.ww-minitoggle {
+  background-color: rgba(30, 41, 59, 0.75); border: 1px solid @ww_line;
+  border-radius: 7px; padding: 2px 8px; min-height: 0;
+  font-weight: 600; font-size: 10.5px; letter-spacing: 0.4px; color: @ww_text;
+}
+.ww-minitoggle:hover { background-color: rgba(51, 65, 85, 0.85); }
+.ww-minitoggle.checked {
+  background-color: alpha(@ww_accent, 0.3); border-color: @ww_accent; color: white;
+}
+
+.ww-iconbtn {
+  border-radius: 7px; padding: 3px; min-height: 0; color: @ww_text2;
+}
+.ww-iconbtn:hover { color: @ww_text; background-color: alpha(white, 0.06); }
+.ww-iconbtn image { -gtk-icon-size: 13px; }
+
 /* Registro */
 .ww-console, .ww-console > text {
   background-color: rgba(8, 12, 20, 0.55);
