@@ -41,15 +41,22 @@ class MainWindow(Adw.ApplicationWindow):
         style_mgr.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
         if hasattr(style_mgr, "set_accent_color") and hasattr(Adw, "AccentColor"):
             style_mgr.set_accent_color(Adw.AccentColor.BLUE)
+        # El tema GTK del propio sistema (p. ej. el que genera HyDE a partir
+        # del fondo de pantalla) se carga a prioridad USER, por encima de
+        # APPLICATION — gana siempre, sin importar la especificidad del
+        # selector. WOLFWHEEL tiene su propio tema fijo "a propósito" (no
+        # debe seguir los colores del escritorio), así que hay que cargarlo
+        # por encima también, o reglas genéricas como "button { ... }" del
+        # tema del sistema le ganan a button.ww-primary y se ve todo pálido.
         prov = Gtk.CssProvider()
         prov.load_from_path(str(HERE / "style.css"))
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
-                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
         if (Gtk.get_major_version(), Gtk.get_minor_version()) >= (4, 16):
             pv = Gtk.CssProvider()
             pv.load_from_path(str(HERE / "style-vars.css"))
             Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), pv,
-                                                      Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2)
+                                                      Gtk.STYLE_PROVIDER_PRIORITY_USER + 2)
 
         self.settings = Settings.load()
         self.excluded = set(self.settings.excluded)
@@ -109,12 +116,20 @@ class MainWindow(Adw.ApplicationWindow):
         self.title_label = _label("WOLFWHEEL - Sync Local Music to iPod 5G", "ww-title")
         box.append(self.title_label)
         box.append(Gtk.Box(hexpand=True))
-        logo = Gtk.Button(css_classes=["ww-flat"], tooltip_text="Acerca de WOLFWHEEL")
-        pic = Gtk.Picture.new_for_filename(str(HERE / "assets" / "wolf.svg"))
-        pic.set_size_request(12, 12)
-        pic.set_can_shrink(True)
-        logo.set_child(pic)
-        logo.connect("clicked", lambda *_: self.get_application().activate_action("about"))
+        # Gtk.Button trae el mismo piso de ~38px de alto que ya vimos en los
+        # botones de la biblioteca (no lo baja ningún CSS); por eso el logo
+        # va en una caja con gesto de click, igual que el botón de refrescar.
+        logo = Gtk.Box(css_classes=["ww-iconbtn"], valign=Gtk.Align.CENTER,
+                       tooltip_text="Acerca de WOLFWHEEL")
+        # Gtk.Picture pide llenar todo el espacio disponible porque el SVG no
+        # trae tamaño intrínseco (set_size_request sólo pone un mínimo, no
+        # un tope); con Gtk.Image y pixel_size sí queda fijo de verdad.
+        pic = Gtk.Image.new_from_file(str(HERE / "assets" / "wolf.svg"))
+        pic.set_pixel_size(14)
+        logo.append(pic)
+        logo_gc = Gtk.GestureClick()
+        logo_gc.connect("released", lambda *_: self.get_application().activate_action("about"))
+        logo.add_controller(logo_gc)
         box.append(logo)
         return Gtk.WindowHandle(child=box)
 
@@ -195,8 +210,7 @@ class MainWindow(Adw.ApplicationWindow):
         panel.append(self.q_stack)
         self.q_summary = _label("", "ww-dim", "ww-small", ellipsize=Pango.EllipsizeMode.END)
         panel.append(self.q_summary)
-        self.sync_btn = Gtk.Button(label="INICIAR SINCRONIZACIÓN",
-                                   css_classes=["ww-primary", "suggested-action"])
+        self.sync_btn = Gtk.Button(label="INICIAR SINCRONIZACIÓN", css_classes=["ww-primary"])
         self.sync_btn.connect("clicked", lambda *_: self.on_sync_clicked())
         panel.append(self.sync_btn)
         return panel
@@ -1030,13 +1044,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.sync_btn.set_sensitive(True)
         if on:
             self.sync_btn.add_css_class("ww-cancel")
-            self.sync_btn.remove_css_class("suggested-action")
-            self.sync_btn.add_css_class("destructive-action")
             self.sync_btn.set_label("CANCELAR SINCRONIZACIÓN")
         else:
             self.sync_btn.remove_css_class("ww-cancel")
-            self.sync_btn.remove_css_class("destructive-action")
-            self.sync_btn.add_css_class("suggested-action")
             self.sync_btn.set_label("INICIAR SINCRONIZACIÓN")
 
     def _on_progress(self, phase, frac, text):
