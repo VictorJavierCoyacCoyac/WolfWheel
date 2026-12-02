@@ -11,6 +11,15 @@ con un dashboard oscuro tipo cristal que copia tu música local a un iPod con el
 - iPod Video 5ª y 5.5ª generación
 - iPod Classic 6ª, 6.5ª y 7ª generación (firma la base de datos automáticamente)
 
+## Novedades recientes
+
+- Diálogo **«Acerca de»** propio, con el mismo estilo del resto de la app (antes
+  era el genérico de GTK y se veía como un prototipo).
+- La tabla de **Biblioteca** ya muestra todas las canciones, no solo 2: se liberó
+  el espacio que antes competía con el panel del dispositivo.
+- Buscador y botones de la Biblioteca mucho más compactos (38px → 19px de alto),
+  sin perder acceso a los botones de abajo ni al registro de actividad.
+
 ## El dashboard
 
 ![Dashboard](docs/capturas/1-dashboard.png)
